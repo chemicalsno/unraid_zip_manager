@@ -1,0 +1,93 @@
+<?xml version='1.0' standalone='yes'?>
+<!DOCTYPE PLUGIN>
+
+<PLUGIN 
+  name="zip_manager"
+  author="jcofer555"
+  version="2026.05.27.01"
+  launch="Settings/Extractor"
+  pluginURL="https://raw.githubusercontent.com/jcofer555/zip_manager/main/plugin/zip_manager.plg"
+  support="https://forums.unraid.net/topic/191678-zip-manager-for-unraid/"
+  min="7.0.0"
+  
+  icon="icon.png"
+>
+
+<CHANGES>
+<![CDATA[
+
+### 2026.05.27.01
+
+- Update to remove deprecated status and instead show in description that development has ended
+
+### 2026.05.23.01
+
+- Plugin deprecated, no new development going forward, will be around to support what is there but likely nothing new
+
+### 2026.05.22.01
+
+- Final release
+
+
+For older releases, see https://github.com/jcofer555/zip_manager/releases
+]]>
+</CHANGES>
+
+<FILE Name="/boot/config/plugins/zip_manager/7z2409-linux-x64.tar.xz">
+<URL>https://github.com/jcofer555/zip_manager/raw/refs/tags/2026.05.27.01/packages/7z2409-linux-x64.tar.xz</URL>
+<SHA256>914c7e20ad5ef8e4d3cf08620ff8894b28fe11b7eb99809d6930870fbe48a281</SHA256>
+</FILE>
+
+<FILE Name="/boot/config/plugins/zip_manager/unraid-zip-manager-2026.05.27.01-noarch-1.txz">
+<URL>https://github.com/jcofer555/zip_manager/releases/download/2026.05.27.01/unraid-zip-manager-2026.05.27.01-noarch-1.txz</URL>
+<SHA256>c5691b2e1bac1d7dc4b4a69a1cb670ef6ec2557ed98a6669fc03b88903f34d38</SHA256>
+</FILE>
+
+<!--
+The 'install' script.
+-->
+<FILE Run="/bin/bash">
+<INLINE>
+<![CDATA[
+upgradepkg --install-new /boot/config/plugins/zip_manager/unraid-zip-manager-2026.05.27.01-noarch-1.txz
+
+killall 7zzs >/dev/null 2>&1
+killall rar >/dev/null 2>&1
+killall unrar >/dev/null 2>&1
+tar xvf /boot/config/plugins/zip_manager/7z2409-linux-x64.tar.xz -C /usr/bin/ 7zzs
+
+# cleanup old versions
+rm -f $(ls /boot/config/plugins/zip_manager/unraid-zip-manager-*.txz 2>/dev/null | grep -v '2026.05.27.01')
+rm -f $(ls /boot/config/plugins/zip_manager/*.tar.xz 2>/dev/null | grep -v '7z2409-linux-x64.tar.xz')
+
+echo ""
+echo "----------------------------------------------------"
+echo " zip_manager has been installed."
+echo " Version: 2026.05.27.01"
+echo "----------------------------------------------------"
+echo ""
+]]>
+</INLINE>
+</FILE>
+
+<!--
+The 'remove' script.
+-->
+<FILE Run="/bin/bash" Method="remove">
+<INLINE>
+<![CDATA[
+removepkg unraid-zip-manager
+
+killall 7zzs >/dev/null 2>&1
+killall rar >/dev/null 2>&1
+killall unrar >/dev/null 2>&1
+rm -f /usr/bin/7zzs
+rm -f /usr/bin/rar
+rm -f /usr/bin/unrar
+rm -rf /usr/local/emhttp/plugins/zip_manager
+rm -rf /boot/config/plugins/zip_manager
+]]>
+</INLINE>
+</FILE>
+
+</PLUGIN>
